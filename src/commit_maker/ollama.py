@@ -1,5 +1,5 @@
 # Класс для использования API Ollama
-from typing import Optional, List, Dict
+from typing import Optional
 
 import requests
 import rich.console
@@ -17,7 +17,7 @@ class Ollama:
     ):
         """Инициализация класса"""
         self.model = model
-        self.url = "http://localhost:11434/api/chat"
+        self.url = "http://localhost:11434/api/generate"
         self.headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
@@ -25,16 +25,17 @@ class Ollama:
 
     def message(
         self,
-        messages: List[Dict[str, str]],
+        message: str,
+        system: str,
         timeout: Optional[int],
-        temperature: float,
+        temperature: float = 0.7,
     ) -> str:
         """Функция сообщения
 
         Args:
-            messages (list[dict[str]]): Список сообщений
+            message (str): Текст сообщения
+            system (str): Системный промпт для ИИ
             timeout (int): Таймаут ожидания сообщения
-            model (str): Модель, с которой будем общаться
             temperature (float, optional): Температура общения. Defaults to 0.7
 
         Returns:
@@ -42,7 +43,8 @@ class Ollama:
         """
         data = {
             "model": self.model,
-            "messages": messages,
+            "prompt": message,
+            "system": system,
             "options": {
                 "temperature": temperature,
             },
@@ -58,7 +60,7 @@ class Ollama:
                 timeout=timeout,
             )
             response.raise_for_status()  # выбросит ошибку при плохом статусе
-            return response.json()["message"]["content"]
+            return response.json()["response"]
 
         except requests.exceptions.RequestException:
             console.print_exception()

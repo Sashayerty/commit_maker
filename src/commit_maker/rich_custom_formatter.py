@@ -7,5 +7,5 @@ class CustomFormatter(rich_argparse.RichHelpFormatter):
         "argparse.args": "cyan bold",
         "argparse.groups": "green bold",
         "argparse.metavar": "dark_cyan",
-        "argparse.prog": "dark_green bold",
+        "argparse.prog": "green bold",
     }

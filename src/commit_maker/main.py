@@ -9,13 +9,13 @@ import rich.console
 
 from .colored import colored
 from .custom_int_prompt import CustomIntPrompt
-# from .cut_think_part import cut_think
 from .mistral import MistralAI
 from .ollama import Ollama
 from .rich_custom_formatter import CustomFormatter
 
 # Constants
 mistral_api_key = os.environ.get("MISTRAL_API_KEY")
+MISTRAL_MODEL = "mistral-medium-latest"
 console = rich.console.Console()
 prompt = CustomIntPrompt()
 available_langs = ["en", "ru"]
@@ -359,7 +359,7 @@ def main() -> None:
             else:
                 client = MistralAI(
                     api_key=mistral_api_key,
-                    model="mistral-large-latest",
+                    model=MISTRAL_MODEL,
                 )
             if not dry_run:
                 retry = True
@@ -369,19 +369,11 @@ def main() -> None:
                         spinner_style="magenta",
                     ):
                         commit_message = client.message(
-                            messages=[
-                                {
-                                    "role": "system",
-                                    "content": prompt_for_ai,
-                                },
-                                {
-                                    "role": "user",
-                                    "content": "Git status: "
-                                    + git_status.stdout
-                                    + "Git diff: "
-                                    + git_diff.stdout,
-                                },
-                            ],
+                            message="Git status: "
+                            + git_status.stdout
+                            + "Git diff: "
+                            + git_diff.stdout,
+                            system=prompt_for_ai,
                             temperature=temperature,
                             timeout=timeout,
                         )
@@ -409,19 +401,11 @@ def main() -> None:
                     spinner_style="magenta",
                 ):
                     commit_message = client.message(
-                        messages=[
-                            {
-                                "role": "system",
-                                "content": prompt_for_ai,
-                            },
-                            {
-                                "role": "user",
-                                "content": "Git status: "
-                                + git_status.stdout
-                                + "Git diff: "
-                                + git_diff.stdout,
-                            },
-                        ],
+                        message="Git status: "
+                        + git_status.stdout
+                        + "Git diff: "
+                        + git_diff.stdout,
+                        system=prompt_for_ai,
                         temperature=temperature,
                         timeout=timeout,
                     )
